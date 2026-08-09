@@ -7,10 +7,12 @@ export const config = {
     url: env.NEXT_PUBLIC_APP_URL,
   },
   api: {
-    openRouter: {
-      key: env.OPENROUTER_API_KEY,
-      baseUrl: "https://openrouter.ai/api/v1",
-      model: "openai/gpt-oss-120b:free",
+    // OpenCode Zen — OpenAI-compatible. `big-pickle` is a reasoning model
+    // (200k context / 160k input / 32k output, text-only).
+    openCodeZen: {
+      key: env.OPENCODE_API_KEY,
+      baseUrl: env.OPENCODE_BASE_URL,
+      model: "big-pickle",
     },
     langSearch: {
       key: env.LANGSEARCH_API_KEY,

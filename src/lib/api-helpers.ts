@@ -1,11 +1,11 @@
 import { SearchResult, FinanceData, LangSearchItem } from "@/types";
 import { config } from "@/lib/config";
-import { MAX_RETRIES, INITIAL_BACKOFF } from "@/lib/constants";
+import { MAX_RETRIES, INITIAL_BACKOFF, LLM_MAX_TOKENS } from "@/lib/constants";
 import { logger } from "@/lib/logger";
 import { filterLowQualityResults } from "@/lib/utils";
 
-const OPENROUTER_API_KEY = config.api.openRouter.key;
-const MODEL = config.api.openRouter.model;
+const OPENCODE_API_KEY = config.api.openCodeZen.key;
+const MODEL = config.api.openCodeZen.model;
 
 interface Message {
   role: "system" | "user" | "assistant";
@@ -58,29 +58,40 @@ export async function executeStaggered<T>(
   return results;
 }
 
-export async function callLLM(messages: Message[]): Promise<string> {
-  const response = await fetchWithRetry(`${config.api.openRouter.baseUrl}/chat/completions`, {
+/**
+ * Calls OpenCode Zen (`big-pickle`) via its OpenAI-compatible
+ * `POST /chat/completions` endpoint.
+ *
+ * `big-pickle` is a reasoning model — it returns a `reasoning_content` field
+ * alongside `content`, and the reasoning tokens are charged against
+ * `max_tokens`. Budgets must stay comfortably above ~1024 or `content` comes
+ * back empty; see LLM_MAX_TOKENS.
+ */
+export async function callLLM(
+  messages: Message[],
+  maxTokens: number = LLM_MAX_TOKENS.SYNTHESIS
+): Promise<string> {
+  const response = await fetchWithRetry(`${config.api.openCodeZen.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-      "HTTP-Referer": config.app.url,
+      Authorization: `Bearer ${OPENCODE_API_KEY}`,
     },
     body: JSON.stringify({
       model: MODEL,
       messages,
       temperature: 0.3,
-      // Increased to allow longer research reports
-      max_tokens: 4096,
+      max_tokens: maxTokens,
     }),
   });
 
   if (!response.ok) {
     const error = await response.text();
-    throw new Error(`OpenRouter API error: ${error}`);
+    throw new Error(`OpenCode Zen API error: ${error}`);
   }
 
   const data = await response.json();
+  // Only `content` carries the answer; `reasoning_content` is scratch work.
   return data.choices?.[0]?.message?.content || "";
 }
 
@@ -541,7 +552,7 @@ Respond in JSON format:
     },
   ];
 
-  const response = await callLLM(messages);
+  const response = await callLLM(messages, LLM_MAX_TOKENS.SYNTHESIS);
 
   // Helper function to clean up JSON strings with common issues
   const cleanJsonString = (str: string): string => {

@@ -4,7 +4,7 @@ import type { ResearchResult } from '@/types';
 import { logger } from "./logger";
 
 export function getFriendlyErrorMessage(error: string): string {
-  if (error.includes("OpenRouter API error")) {
+  if (error.includes("OpenCode Zen API error")) {
     if (error.includes("401")) return "Authentication failed. Please check the API configuration.";
     if (error.includes("429")) return "The AI service is currently busy. Please try again in a few moments.";
     if (error.includes("500")) return "The AI service encountered an error. We're retrying automatically.";
