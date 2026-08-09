@@ -7,7 +7,7 @@ export function getFriendlyErrorMessage(error: string): string {
   if (error.includes("OpenCode Zen API error")) {
     if (error.includes("401")) return "Authentication failed. Please check the API configuration.";
     if (error.includes("429")) return "The AI service is currently busy. Please try again in a few moments.";
-    if (error.includes("500")) return "The AI service encountered an error. We're retrying automatically.";
+    if (error.includes("500")) return "The AI service request failed. Please try again.";
     return "We're having trouble connecting to our AI provider. Please try again later.";
   }
 

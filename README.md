@@ -75,8 +75,8 @@ Copy `.env.example` to `.env.local` (or `.env`) in the root directory and fill i
 ```bash
 # Core API Keys
 OPENCODE_API_KEY=your_key_here
-# Optional — defaults to https://opencode.ai/zen/v1
-OPENCODE_BASE_URL=
+# Optional — defaults to this URL
+OPENCODE_BASE_URL=https://opencode.ai/zen/v1
 LANGSEARCH_API_KEY=your_key_here
 ALPHA_VANTAGE_API_KEY=your_key_here
 
