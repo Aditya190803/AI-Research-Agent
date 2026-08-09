@@ -2,13 +2,26 @@ export const APP_NAME = "AI Research Agent";
 export const APP_DESCRIPTION = "AI-powered research agent and financial analysis tool";
 
 export const API_URLS = {
-  OPENROUTER: "https://openrouter.ai/api/v1/chat/completions",
+  OPENCODE_ZEN: "https://opencode.ai/zen/v1/chat/completions",
   LANGSEARCH: "https://api.langsearch.com/v1/web-search",
   ALPHA_VANTAGE: "https://www.alphavantage.co/query",
 };
 
 export const LLM_MODELS = {
-  PRIMARY: "openai/gpt-oss-120b:free",
+  PRIMARY: "big-pickle",
+};
+
+/**
+ * `big-pickle` is a reasoning model: it emits `reasoning_content` and those
+ * reasoning tokens are billed against `max_tokens`. Anything under ~1024 gets
+ * eaten by reasoning and returns an empty `content`, so every call site budgets
+ * well above that. The model's hard output ceiling is 32k.
+ */
+export const LLM_MAX_TOKENS = {
+  /** Long, multi-section synthesis reports over hundreds of data points. */
+  SYNTHESIS: 16384,
+  /** Shorter structured JSON responses (strategy, clarifying questions). */
+  STRUCTURED: 4096,
 };
 
 export const ANIMATION_DURATIONS = {

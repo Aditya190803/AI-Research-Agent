@@ -9,6 +9,7 @@ import {
   callLLM,
   executeStaggered 
 } from "@/lib/api-helpers";
+import { LLM_MAX_TOKENS } from "@/lib/constants";
 import { rateLimit } from "@/lib/rate-limit";
 import { FinanceData, SearchResult } from "@/types";
 import { logger } from "@/lib/logger";
@@ -163,8 +164,8 @@ CRITICAL RULES:
           },
         ];
 
-        const response = await callLLM(messages);
-        
+        const response = await callLLM(messages, LLM_MAX_TOKENS.STRUCTURED);
+
         // Try to parse JSON, handle potential formatting issues
         try {
           const jsonMatch = response.match(/\{[\s\S]*\}/);
@@ -259,8 +260,8 @@ Provide 3-5 distinct sub-queries that cover different aspects of the research to
           },
         ];
 
-        const response = await callLLM(messages);
-        
+        const response = await callLLM(messages, LLM_MAX_TOKENS.STRUCTURED);
+
         try {
           const jsonMatch = response.match(/\{[\s\S]*\}/);
           if (jsonMatch) {

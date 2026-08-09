@@ -9,7 +9,7 @@ AI Research Agent is designed for high-stakes information gathering. Unlike stan
 ## 🛠️ Tech Stack
 
 - **Framework**: [Next.js 15+](https://nextjs.org/) (App Router, Turbopack)
-- **LLM Orchestration**: [OpenRouter](https://openrouter.ai/) (utilizing `openai/gpt-oss-120b:free` for high-speed synthesis).
+- **LLM Orchestration**: [OpenCode Zen](https://opencode.ai/) (utilizing the `big-pickle` reasoning model for synthesis, via its OpenAI-compatible API).
 - **Web Search**: [LangSearch](https://langsearch.com/) for comprehensive web crawling and information retrieval.
 - **Financial Data**: [Alpha Vantage](https://www.alphavantage.co/) for real-time stock quotes and company overviews.
 - **Runtime**: [Bun](https://bun.sh/) for ultra-fast development and build cycles.
@@ -57,7 +57,7 @@ After clarification, the agent presents a **Research Strategy** which includes:
 - **Query Decomposition**: The main query is broken down into 5-7 specialized sub-queries for maximum coverage.
 - **Parallel Retrieval**: Executes simultaneous searches across the web using LangSearch.
 - **Data Augmentation**: Merges real-time financial metrics (if applicable) with web findings.
-- **Professional Synthesis**: OpenRouter's LLM processes hundreds of data points to generate a structured, cited report.
+- **Professional Synthesis**: OpenCode Zen's `big-pickle` model processes hundreds of data points to generate a structured, cited report.
 
 ## 📊 Report Structure
 
@@ -70,17 +70,33 @@ Every research report is generated with a professional layout:
 
 ## ⚙️ Environment Setup
 
-Create a `.env.local` file in the root directory:
+Copy `.env.example` to `.env.local` (or `.env`) in the root directory and fill it in:
 
 ```bash
 # Core API Keys
-OPENROUTER_API_KEY=your_key_here
+OPENCODE_API_KEY=your_key_here
+# Optional — defaults to this URL
+OPENCODE_BASE_URL=https://opencode.ai/zen/v1
 LANGSEARCH_API_KEY=your_key_here
 ALPHA_VANTAGE_API_KEY=your_key_here
 
 # App Configuration
 NEXT_PUBLIC_APP_URL=https://your-deployment-url.com
 ```
+
+Env files holding real keys are git-ignored — only `.env.example` is committed.
+
+### LLM notes
+
+The app talks to OpenCode Zen's OpenAI-compatible endpoint
+(`POST {OPENCODE_BASE_URL}/chat/completions`) with plain `fetch`.
+
+`big-pickle` is a **reasoning** model: it returns a `reasoning_content` field
+and those reasoning tokens are charged against `max_tokens`. Budgets below
+~1024 get consumed entirely by reasoning and return empty content, so token
+budgets live in `LLM_MAX_TOKENS` (`src/lib/constants.ts`) — 16384 for synthesis
+reports, 4096 for the shorter structured-JSON steps. Model limits: 200k
+context / 160k input / 32k output, text-only (no vision, embeddings or audio).
 
 ## 🏃 Getting Started
 
