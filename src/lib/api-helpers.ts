@@ -111,9 +111,6 @@ export async function fetchFinanceData(symbol: string): Promise<FinanceData> {
 }
 
 async function fetchYahooFinanceData(symbol: string): Promise<FinanceData | null> {
-  // Ensure proper symbol format for Yahoo Finance
-  let yahooSymbol = symbol;
-
   // If no exchange suffix and appears to be an Indian stock, try .NS first
   const isLikelyIndianStock = !symbol.includes(".") && /^[A-Z]+$/.test(symbol);
 
@@ -331,13 +328,14 @@ async function fetchAlphaVantageData(symbol: string): Promise<FinanceData> {
     }
   }
 
-  const timeSeries = historyData["Time Series (Daily)"];
+  const timeSeries: Record<string, { "4. close": string }> | undefined =
+    historyData["Time Series (Daily)"];
   let historicalData: { date: string; price: number }[] = [];
 
   if (timeSeries) {
     historicalData = Object.entries(timeSeries)
       .slice(0, 30) // Last 30 days
-      .map(([date, values]: [string, any]) => ({
+      .map(([date, values]) => ({
         date,
         price: parseFloat(values["4. close"]),
       }))
@@ -416,7 +414,7 @@ export async function fetchSearchResults(query: string): Promise<{ results: Sear
 
   const data = await response.json();
 
-  const rawResults =
+  const rawResults: SearchResult[] =
     data.data?.webPages?.value?.map(
       (item: LangSearchItem) => ({
         title: item.name || "Untitled",
@@ -449,8 +447,15 @@ export async function fetchNewsResults(query: string): Promise<SearchResult[]> {
     });
 
     if (response.ok) {
-      const data = await response.json();
-      return data.data?.value?.map((item: any) => ({
+      const data: { data?: { value?: Array<{
+        name?: string;
+        title?: string;
+        url?: string;
+        description?: string;
+        snippet?: string;
+        summary?: string;
+      }> } } = await response.json();
+      return data.data?.value?.map((item) => ({
         title: item.name || item.title || "Untitled News",
         url: item.url || "",
         content: item.description || item.snippet || item.summary || "",
