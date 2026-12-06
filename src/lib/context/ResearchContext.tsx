@@ -72,6 +72,8 @@ export function ResearchProvider({ children }: { children: React.ReactNode }) {
   // Load history from localStorage on mount (client-side only)
   useEffect(() => {
     const savedHistory = loadFromLocalStorage();
+    // Read browser storage after hydration so the first client render matches the server.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHistory(savedHistory);
   }, []);
 
