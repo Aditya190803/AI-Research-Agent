@@ -191,7 +191,7 @@ export function detectQueryType(query: string): "finance" | "general" {
 
   return "general";
 }
-export function filterLowQualityResults(results: any[]): any[] {
+export function filterLowQualityResults<T extends { url: string }>(results: T[]): T[] {
   const lowQualityDomains = [
     "facebook.com",
     "instagram.com",
